@@ -17,7 +17,7 @@ The baseline got **39.43%** and the augmented classifier got **76.29%**. Open th
 
 ## Can the answer still be wrong when retrieval succeeds?
 
-Yes. On 16 answerable challenge questions, the combined retriever brought back **all required passages in the first five for 16/16**. Only **14/16** passed the joint text and citation check. On eight unsupported questions, the model declined six, validation blocked one, and one unsupported answer reached the user. [Read the error analysis](reports/evaluation.md#challenge-errors).
+Yes. On 16 answerable challenge questions, the combined retriever brought back **all required passages in the first five for 16/16**. After inspecting the first run, I added terminology hints, fraction formatting and checks for unsupported conditions. **16/16** now pass the same joint text and citation check (previously [14/16](https://github.com/nhanlt2007/minh-chung-rag/blob/7d852021d2793b1695ef154b6b1870c556fa7db0/reports/challenge.json)). This is a regression result on known questions. Of eight unsupported prompts, Qwen declined six and the validator blocked two. [Read the error analysis](reports/evaluation.md#challenge-errors).
 
 ## Pipeline
 
@@ -41,7 +41,7 @@ lms load qwen/qwen3.5-9b --identifier minh-chung-qwen -c 4096 --parallel 1 --ttl
 HF_HUB_OFFLINE=1 python -m uvicorn app.server:app --host 127.0.0.1 --port 8765 --no-proxy-headers --no-access-log --limit-concurrency 12 --ws none
 ```
 
-Skip download or startup steps for resources already present. Open [the local interface](http://127.0.0.1:8765/). Reload the model with the same alias after an hour of inactivity if needed. Stop Uvicorn with Ctrl+C. To release the model run `lms unload minh-chung-qwen`. Stop a dedicated LM Studio server with `lms server stop` only when other projects are not using it.
+Skip download or startup steps for resources already present. In a second terminal, activate the environment and run `python -m tools.open_ui`. This opens the local page using a one-use ticket. Repeat after reloading the page. Opening the address directly gives read-only access to recorded examples. Reload the model with the same alias after an hour of inactivity if needed. Stop Uvicorn with Ctrl+C. To release the model run `lms unload minh-chung-qwen`. Stop a dedicated LM Studio server with `lms server stop` only when other projects are not using it.
 
 From another terminal in the same environment, run the [example client](tools/ask.py).
 
@@ -49,7 +49,7 @@ From another terminal in the same environment, run the [example client](tools/as
 python -m tools.ask "Gradient Descent hội tụ với tốc độ học nào trong Gradient Lab?"
 ```
 
-`GET /health` reports index readiness only. `POST /v1/ask` accepts JSON with a single string field `question` and the current session bearer from the local page. Output includes `answer`, `status`, `sources` and `retrieved`. An empty citation list yields `insufficient`. Rejected model output yields `unverified`. Invalid bodies, excess traffic and unavailable inference produce HTTP errors. A session key is a browser boundary, not a user login.
+`GET /health` reports index readiness only. `POST /v1/ask` accepts JSON with a single string field `question` and a local bearer read from the owner-only control file by the CLI or acquired with a browser ticket. Output includes `answer`, `status`, `sources` and `retrieved`. An empty citation list yields `insufficient`. Rejected model output yields `unverified`. Invalid bodies, excess traffic and unavailable inference produce HTTP errors. A session key is a browser boundary, not a user login.
 
 ## Reproduce
 

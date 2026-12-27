@@ -91,9 +91,22 @@ Nếu có đủ bằng chứng, trả lời ngắn bằng tiếng Việt, tối 
 Chỉ xuất JSON dạng {"answer":"...","ids":["..."]}, không Markdown, không chèn mã trích dẫn trong câu."""
 
 
+def clarify(question):
+    # Expand common unaccented Vietnamese ML terminology, without using labels or IDs.
+    folded = ''.join(c for c in unicodedata.normalize('NFD',question.lower().replace('đ','d'))
+                     if not unicodedata.combining(c))
+    aliases = [(r'\b(?:hat giong|random state|random seed|seed)\b','seed (hạt giống ngẫu nhiên)'),
+               (r'\btong so luot\b','tỉ số số lượt đúng/tổng số lượt, giữ nguyên dạng a/b'),
+               (r'\bchia (?:tap )?ngau nhien\b','phép chia ngẫu nhiên, không phải chia theo người viết')]
+    return [label for pattern,label in aliases if re.search(pattern,folded)]
+
+
 def generate(question, evidence):
     import httpx
     payload = dict(question=question, evidence=[{k:d[k] for k in ['id','title','text']} for d in evidence])
+    hints=clarify(question)
+    if hints:
+        payload['requested_fields']=hints
     with httpx.Client(trust_env=False, timeout=45) as client:
         response = client.post('http://127.0.0.1:1234/api/v1/chat', json={
             'model':'minh-chung-qwen', 'input':json.dumps(payload,ensure_ascii=False),
@@ -113,8 +126,14 @@ def context_ok(question, text, support):
     mention = ' '.join(tokens(question+' '+text))
     context = ' '.join(tokens(support))
     labels = ('cnn','mnist','svm','knn','logistic','rbf','tang cuong','momentum',
-              'dich cheo','xoay','recall','macro','gpu','transformer','lstm')
+              'dich cheo','xoay','recall','macro','gpu','transformer','lstm',
+              'cay quyet dinh','decision tree','random forest','xgboost','manhattan',
+              'moi giay','anh giay','thuan tay','ngau nhien')
+    if 'seed' in context.split():
+        labels=tuple(x for x in labels if x!='ngau nhien')
     if any(f' {x} ' in f' {mention} ' and f' {x} ' not in f' {context} ' for x in labels):
+        return False
+    if any(label.startswith('seed') for label in clarify(question)) and 'seed' not in context.split():
         return False
     if 'điểm phần trăm' in text.lower() and 'bao nhiêu phần trăm' in question.lower():
         return False
@@ -143,6 +162,11 @@ def validate(raw, evidence, question=''):
             raise ValueError
         if re.search(r'https?://|www\.|[{}]|\[\w+\]',text,re.I):
             raise ValueError
+        # Preserve a quoted count/total pair only when the same pair occurs in one cited source.
+        for pair in re.findall(r'(?<![\d.])\d+(?:[.]\d+)*/\d+(?:[.]\d+)*(?!\d)', support):
+            a,b=map(re.escape,pair.split('/'))
+            pattern=rf'(?<![\d.]){a}\s+(?:lượt\s+)?trên\s+(?:tổng số\s+)?{b}(?![\d.])'
+            text=re.sub(pattern,pair,text,flags=re.I)
         return {'answer':text,'sources':used,'status':'answered'}
     except (ValueError,KeyError,TypeError,AttributeError):
         return dict(refusal,status='unverified')

@@ -32,14 +32,18 @@ def test_checks(raw,expected):
     assert validate(raw,DOCS[:1])['status']==expected
 
 @pytest.fixture
-def client():
-    api=create_app(lambda:None,lambda index,q:dict(status='answered'))
+def client(tmp_path):
+    keyfile=tmp_path/'runtime'/'key'
+    api=create_app(lambda:None,lambda index,q:dict(status='answered'),keyfile)
     with TestClient(api,base_url=ORIGIN) as c:
         page=c.get('/')
         assert "frame-ancestors 'none'" in page.headers['content-security-policy']
-        key=re.search(r'data-session="([^"]+)"',page.text)[1]
+        key=keyfile.read_text()
+        assert key not in page.text
+        assert keyfile.stat().st_mode & 0o777 == 0o600
         c.headers['Authorization']='Bearer '+key
         yield c
+    assert not keyfile.exists()
 
 def test_request(client):
     ask='/v1/ask'
@@ -68,3 +72,32 @@ def test_public_files():
     for f in (ROOT/'docs').iterdir():
         assert '127.0.0.1' not in f.read_text()
         assert 'localhost' not in f.read_text()
+
+def test_browser_requires_fresh_ticket(client):
+    ticket=client.post('/v1/ticket').json()['ticket']
+    header={'Authorization':'Bearer '+ticket}
+    assert client.post('/v1/session',headers=header).status_code==401
+    header['Origin']=ORIGIN
+    key=client.post('/v1/session',headers=header).json()['key']
+    assert client.post('/v1/session',headers=header).status_code==401
+    client.headers['Authorization']='Bearer '+key
+    assert client.post('/v1/ticket').status_code==404
+    assert client.post('/v1/ask',json={'question':'abc'}).status_code==200
+    assert client.get('/.runtime/control').status_code==404
+
+def test_expired_ticket(client,monkeypatch):
+    import app.server
+    from types import SimpleNamespace
+    clock=SimpleNamespace(monotonic=lambda:0)
+    monkeypatch.setattr(app.server,'time',clock)
+    ticket=client.post('/v1/ticket').json()['ticket']
+    clock.monotonic=lambda:46
+    r=client.post('/v1/session',headers={'Origin':ORIGIN,'Authorization':'Bearer '+ticket})
+    assert r.status_code==401
+    assert r.headers['cache-control']=='no-store'
+
+def test_domain_guard_and_fraction():
+    evidence=[dict(id='A',text='Hồi quy logistic đúng 17/36 lượt.')]
+    assert validate('{"answer":"17","ids":["A"]}',evidence,'Cây quyết định?')['status']=='unverified'
+    assert validate('{"answer":"17 lượt trên tổng số 36 lượt","ids":["A"]}',evidence)['answer']=='17/36 lượt'
+    assert validate('{"answer":"17/31","ids":["A"]}',evidence)['status']=='unverified'

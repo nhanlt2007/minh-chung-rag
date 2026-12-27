@@ -1,6 +1,15 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const session = document.documentElement.dataset.session;
+const local = document.documentElement.dataset.session==='local';
+let session='';
+async function connect(){
+  if(!local) return;
+  const ticket=location.hash.slice(1);
+  if(!/^[A-Za-z0-9_-]{43}$/.test(ticket)) return;
+  history.replaceState(null,'',location.pathname);
+  const result=await fetch('./v1/session',{method:'POST',headers:{Authorization:'Bearer '+ticket},redirect:'error'});
+  if(result.ok) session=(await result.json()).key;
+}
 const el = (tag, text, cls) => {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -62,6 +71,7 @@ function lexical(docs, question){
 }
 
 async function main(){
+  await connect();
   const [docs,{rows,metrics:m}]=await Promise.all(['corpus','results'].map(async file=>{
     const response=await fetch('./'+file+'.json');
     if(!response.ok) throw Error();
@@ -69,6 +79,10 @@ async function main(){
   }));
   const book=new Map(docs.map(d=>[d.id,d]));
   const input=$('q');
+  if(local&&!session){
+    $('mode').textContent='Phiên cục bộ đã khóa · Chỉ xem bản ghi';
+    $('note').textContent='Mở lại Minh-Chung.command hoặc chạy python -m tools.open_ui để hỏi Qwen.';
+  }
   if(session){
     $('mode').textContent='Qwen3.5 9B · Trên máy này';
     $('note').textContent='Bấm Hỏi Qwen để chạy mô hình trên máy. Danh sách đánh giá bên dưới luôn mở bản ghi cố định.';

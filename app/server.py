@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
+from app.session import KEY, issue
 from app.core import ROOT, Index, ask
 
 SITE = ROOT/'docs'
@@ -24,15 +25,22 @@ class Query(BaseModel):
 def error(code, message):
     return JSONResponse({'error':message},status_code=code)
 
-def create_app(factory=Index, infer=ask):
+def create_app(factory=Index, infer=ask, key_path=KEY):
     @asynccontextmanager
     async def lifespan(app):
         app.state.index = factory()
-        yield
-        app.state.index = None
+        app.state.control = issue(key_path)
+        try:
+            yield
+        finally:
+            app.state.index = None
+            if key_path.exists() and key_path.read_text()==app.state.control:
+                key_path.unlink()
 
     api=FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-    key=secrets.token_urlsafe(32)
+    browser_key=secrets.token_urlsafe(32)
+    ticket=None
+    expires=0.0
     gate=threading.Lock()
     times=deque()
 
@@ -42,15 +50,41 @@ def create_app(factory=Index, infer=ask):
 
     @api.middleware('http')
     async def boundary(request: Request, call_next):
+        response=await guard(request, call_next)
+        response.headers.update({'Content-Security-Policy':POLICY,'X-Content-Type-Options':'nosniff',
+                                 'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
+                                 'Cache-Control':'no-store','Cross-Origin-Resource-Policy':'same-origin'})
+        return response
+
+    async def guard(request, call_next):
         h=request.headers
         if (h.getlist('host')!=['127.0.0.1:8765'] or
             h.getlist('origin') not in ([],[ORIGIN]) or
             h.get('sec-fetch-site','none') not in ('none','same-origin')):
             return error(403,'Chỉ truy cập từ giao diện cục bộ.')
+        if request.method not in ('GET','POST'):
+            return error(405,'Phương thức không hợp lệ.')
         if request.method=='POST':
-            if not secrets.compare_digest(h.get('authorization','').encode(),b'Bearer '+key.encode()):
+            nonlocal ticket,expires
+            auth=h.get('authorization','').encode()
+            if len(h.getlist('authorization'))!=1:
                 return error(401,'Cần phiên mới.')
-            if h.get('content-type','').split(';')[0].strip().lower()!='application/json':
+            if request.url.path=='/v1/session':
+                if (not ticket or time.monotonic()>=expires or h.get('origin')!=ORIGIN or
+                        not secrets.compare_digest(auth,b'Bearer '+ticket.encode())):
+                    return error(401,'Mở lại ứng dụng để lấy phiên mới.')
+                ticket=None
+                return JSONResponse({'key':browser_key})
+            owner=secrets.compare_digest(auth,b'Bearer '+api.state.control.encode())
+            if owner and request.url.path=='/v1/ticket':
+                ticket=secrets.token_urlsafe(32)
+                expires=time.monotonic()+45
+                return JSONResponse({'ticket':ticket})
+            if request.url.path!='/v1/ask':
+                return error(404,'Không tìm thấy.')
+            if not owner and not secrets.compare_digest(auth,b'Bearer '+browser_key.encode()):
+                return error(401,'Cần phiên mới.')
+            if len(h.getlist('content-type'))!=1 or h.get('content-type','').split(';')[0].strip().lower()!='application/json':
                 return error(415,'Chỉ nhận JSON.')
             size=h.get('content-length','')
             if 'transfer-encoding' in h or not size.isdecimal() or len(size)>4 or int(size)>2048:
@@ -61,16 +95,12 @@ def create_app(factory=Index, infer=ask):
             if len(times)>=12:
                 return error(429,'Hãy thử lại sau một phút.')
             times.append(now)
-        response=await call_next(request)
-        response.headers.update({'Content-Security-Policy':POLICY,'X-Content-Type-Options':'nosniff',
-                                 'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
-                                 'Cache-Control':'no-store','Cross-Origin-Resource-Policy':'same-origin'})
-        return response
+        return await call_next(request)
 
     @api.get('/')
     async def home():
         html=(SITE/'index.html').read_text(encoding='utf8')
-        return HTMLResponse(html.replace('data-session=""', f'data-session="{key}"',1))
+        return HTMLResponse(html.replace('data-session=""', 'data-session="local"',1))
 
     @api.get('/health')
     async def health():
