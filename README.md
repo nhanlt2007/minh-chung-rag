@@ -1,12 +1,28 @@
 # Minh Chứng
 
-**Vietnamese question answering with traceable evidence and a local LLM.**
+**Vietnamese retrieval, source attribution and local Qwen evaluation.**
 
-[Try the demo](https://nhanlt2007.github.io/minh-chung-rag/) · [Evaluation](reports/evaluation.md) · [Challenge traces](reports/challenge.json) · [Local security model](SECURITY.md)
+[![Open the interactive 3D retrieval lab](reports/preview.jpg)](https://nhanlt2007.github.io/minh-chung-rag/)
+
+[**Explore the 3D lab**](https://nhanlt2007.github.io/minh-chung-rag/) · [Compare four rankers](https://nhanlt2007.github.io/minh-chung-rag/#bench) · [Remove evidence](https://nhanlt2007.github.io/minh-chung-rag/#probe) · [Methods and reproduction](reports/lab.md)
+
+### Two tests that measure different failures
+
+| Question | Result |
+|---|---|
+| Can BGE find the annotated passage in the first five results? | **239/240** on a deterministic sample of Vietnamese XQuAD. MRR@5 rose from .9465 to .9835 after reranking. |
+| Does Qwen quote the exact answer from the correct source? | **18/48** with stricter instructions, up from 11/48. Source-grounded token F1 rose from .4734 to .6275. |
+| When the reference string is absent, will it decline? | **19/40** with the stricter prompt. The remaining 21 cases need review. |
+
+These are separate retrieval and controlled generation experiments. The 3D explorer follows 43 local cards. The public app works in your browser. For an offline preview, run `docker build -t minh-lab .` and `docker run --rm --read-only -p 127.0.0.1:8080:8080 minh-lab` from this directory.
+
+## Ask about the digit experiment
+
+[Try the Qwen replay](https://nhanlt2007.github.io/minh-chung-rag/qa.html) · [Evaluation](reports/evaluation.md) · [Challenge traces](reports/challenge.json) · [Local security model](SECURITY.md)
 
 > So sánh độ chính xác của 5-NN gốc và tăng cường khi dịch chéo.
 
-The baseline got **39.43%** and the augmented classifier got **76.29%**. Open the demo, choose **Dịch chéo**, then follow K03 and A03 to the [original measurements](https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json). Filter the evaluation by **Chưa đạt** to audit the mistakes.
+The baseline got **39.43%** and the augmented classifier got **76.29%**. Open the Qwen replay, choose **Dịch chéo**, then follow K03 and A03 to the [original measurements](https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json). Filter the evaluation by **Chưa đạt** to audit the mistakes.
 
 ## What runs where
 
@@ -67,7 +83,7 @@ To rebuild the cards, download the [pinned metrics file](https://raw.githubuserc
 
 ### Tiếng Việt
 
-Minh Chứng là công cụ hỏi đáp về hai thí nghiệm học máy của Nhân. Trên web, chọn câu mẫu để xem bản ghi của Qwen hoặc gõ từ khóa để tìm đoạn liên quan. Khi chạy trên Mac, bấm **Hỏi Qwen** để tạo câu trả lời mới. Luôn đối chiếu tên mô hình, điều kiện và số liệu với nguồn.
+Minh Chứng là công cụ hỏi đáp về hai thí nghiệm học máy của Nhân. Trên web, xoay bản đồ 3D để xem cách xếp hạng nguồn. Mở [bản hỏi đáp](https://nhanlt2007.github.io/minh-chung-rag/qa.html), chọn câu mẫu để xem bản ghi của Qwen hoặc gõ từ khóa để tìm đoạn liên quan. Khi chạy trên Mac, bấm **Hỏi Qwen** để tạo câu trả lời mới. Luôn đối chiếu tên mô hình, điều kiện và số liệu với nguồn.
 
 ### Data credit
 

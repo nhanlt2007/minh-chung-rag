@@ -16,3 +16,9 @@ See the [OWASP REST security guidance](https://cheatsheetseries.owasp.org/cheats
 ## Release checks
 
 The local audit checked the 54 pinned packages against OSV, ran 16 tests and verified the two IPv4 listener addresses. A static Bandit scan raised two B615 notices for the E5 loader. The calls receive the pinned revision through a shared settings dictionary with local-only loading and remote code disabled. No unpinned download occurs in those calls. Recheck dependencies over time as advisories can change. This review is not a penetration test or a guarantee.
+
+### Offline research snapshots
+
+The public lab reads static files from the same origin. The paired probe sends passages to the local LM Studio loopback endpoint only. The static container includes just the browser files. Do not forward local model ports or serve the repository root.
+
+Bandit B615 flags the two E5 calls that unpack a settings dictionary in `app/core.py`. The shared options contain the exact model revision, enforce local cache use and disable remote code. The model also requires safetensors. The test `test_e5_loader_pins_both_calls` checks the arguments received by each loader. The evaluation source files retain the hashes from the original runs. Downloads are a separate explicit step. Review pinned revisions before updating them.

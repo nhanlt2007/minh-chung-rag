@@ -1,45 +1,47 @@
 <!doctype html>
 <html lang="vi" data-session="">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Minh Chứng · Hỏi đáp có nguồn</title>
-<link rel="stylesheet" href="./site.css">
-<script defer src="./site.js"></script>
+<title>Minh Chứng · Phòng thí nghiệm RAG tiếng Việt</title>
+<link rel="stylesheet" href="./lab.css"><script type="module" src="./lab.js"></script>
 </head>
 <body>
-<header><a class="name" href="./"><i></i>Nhân <span>/</span> Data Lab</a><nav><a href="#audit">Đánh giá</a><a href="https://github.com/nhanlt2007/minh-chung-rag">GitHub ↗</a></nav></header>
-<main>
-<section class="mast">
-<div><small id="mode">Bản ghi Qwen · Tra cứu tại trình duyệt</small>
-<h1>Minh Chứng<em>.</em></h1>
-<p>Hỏi về nhận dạng chữ số và tối ưu hóa. Đối chiếu từng câu trả lời với dữ liệu thí nghiệm của Nhân.</p></div>
-<figure><canvas width="960" height="420" aria-label="Minh họa đường đồng mức và các bước Gradient Descent trên hàm bậc hai"></canvas>
-<figcaption>Gradient Descent &nbsp; / &nbsp; η = 0,12</figcaption></figure>
-</section>
-<form><label for="q" class="sr">Câu hỏi tiếng Việt</label>
-<input id="q" autocomplete="off" minlength="2" maxlength="360" required placeholder="Tìm trong 43 đoạn tài liệu…" disabled>
-<button id="send" disabled>Tra cứu &nbsp; ↗</button></form>
-<div class="presets"><span>Thử hỏi</span><div id="chips"></div></div>
-<div class="paper">
-<article aria-live="polite"><small id="kind">Đang mở dữ liệu…</small><h2 id="question"></h2><p id="answer"></p><p id="verdict"></p><div id="trail"></div></article>
-<aside><small id="src">Nguồn đối chiếu</small><div id="sources"></div></aside>
+<header><div class="wrap"><a class="brand" href="./"><i></i>Nhân / Data Lab</a><nav><a href="#bench">Truy hồi</a><a href="#probe">Qwen</a><a href="https://github.com/nhanlt2007/minh-chung-rag">GitHub ↗</a></nav></div></header>
+<main class="wrap">
+<div class="hero"><div><small>01 &nbsp; / &nbsp; Không gian ngữ nghĩa</small><h1>Minh Chứng<span>.</span></h1></div>
+<div><p>Một câu hỏi tiếng Việt đi qua bốn cách tìm nguồn. Thử đổi thuật toán và xem tài liệu nào lên đầu.</p><a href="./qa.html">Mở bản hỏi đáp Qwen →</a></div></div>
+<div class="workspace">
+<figure><div class="toolbar"><small>E5 &nbsp; / &nbsp; PCA · 3D</small><div><button id="play">Tạm dừng</button><button id="reset">Đặt lại</button></div></div>
+<canvas tabindex="0" aria-label="Bản đồ 43 đoạn, kéo hoặc dùng phím mũi tên để xoay. Chọn một điểm để xem nguồn."></canvas>
+<figcaption><span>◆ Câu hỏi</span><span>● Nguồn chuẩn</span><span>○ Top 5</span></figcaption></figure>
+<article>
+<label for="case">Chọn câu hỏi</label><select id="case"></select><p id="full"></p>
+<div id="methods"></div>
+<div class="sub"><small id="count">Đang tải dữ liệu…</small><small>Hạng / Nguồn</small></div>
+<div id="ranks"></div><div id="evidence" aria-live="polite"></div>
+</article>
 </div>
-<p class="note" id="note">64 câu mẫu dùng kết quả Qwen đã ghi. Câu mới được tìm bằng từ khóa ngay trong trình duyệt.</p>
-<section id="audit">
-<small>Kiểm định &nbsp; / &nbsp; 64 câu tiếng Việt</small>
-<h2>Xem lại từng câu trả lời<em>.</em></h2>
-<div class="columns">
-<div><h3>Truy xuất đủ nguồn trong top 5</h3><div id="bars"></div><p class="note">50 câu có đáp án. Câu so sánh cần tìm đủ cả hai nguồn.</p></div>
-<div><h3>Kết quả sau kiểm tra</h3><div id="scores"></div><p class="note">Bộ câu hỏi được dùng khi phát triển. Khớp từ khóa và mã nguồn vẫn có thể sai nghĩa.</p></div>
-</div>
-<div class="filters"><label for="filter">Chọn một câu để xem lại</label><select id="filter"><option value="all">Tất cả câu hỏi</option><option value="fail">Chưa đạt</option><option value="compare">So sánh</option><option value="negative">Thiếu dữ liệu</option><option value="plain">Không dấu</option></select></div>
-<div id="list"></div>
+<div class="caption"><p>Kéo để xoay, bấm điểm để xem trích đoạn. Ba trục PCA giữ <b id="variance"></b> phương sai của 43 tài liệu. Xếp hạng dùng vector gốc hoặc điểm văn bản.</p><a href="./lab.json">Dữ liệu xếp hạng ↗</a></div>
+<details><summary>Xem câu trả lời Qwen đã ghi và các trích dẫn</summary><p id="reply"></p><p>Bản ghi dùng RRF trước khi xếp hạng lại. Đổi thuật toán ở trên chỉ thay đổi danh sách nguồn.</p></details>
+<section id="bench"><small>02 &nbsp; / &nbsp; Đo chất lượng truy hồi</small>
+<div class="line"><h2>Nguồn đúng đứng thứ mấy?</h2><div><select id="dataset" aria-label="Tập kiểm tra"><option value="external">XQuAD-vi · 240 câu</option><option value="local">Nội bộ · 50 câu</option></select> <select id="k" aria-label="Số kết quả đầu"><option value="1">Top 1</option><option value="3">Top 3</option><option value="5" selected>Top 5</option><option value="8">Top 8</option></select></div></div>
+<p id="take"></p><div id="table"></div>
+<p id="stats"></p>
+<details><summary>Cách chọn mẫu, tính điểm và đọc kết quả</summary>
+<p>BM25 tìm từ khóa. E5 so sánh vector. RRF cộng điểm 1/(10 + hạng) của hai danh sách. BGE đọc từng cặp câu hỏi và tài liệu trong 8 ứng viên RRF đầu tiên để xếp lại.</p>
+<p>Recall đo phần nguồn chuẩn được tìm thấy. MRR lấy nghịch đảo hạng đúng đầu tiên. nDCG ưu tiên nguồn đúng ở hạng cao. Cột cuối đếm câu có đủ các nguồn yêu cầu. Cả ba điểm là trung bình theo câu tại mức k đã chọn.</p>
+<p>Mỗi đoạn XQuAD-vi lấy một câu theo mã băm cố định, tìm trong 240 đoạn. Tập nội bộ bỏ 14 câu không có nguồn chuẩn khi tính điểm. Mở <a href="https://github.com/nhanlt2007/minh-chung-rag/blob/main/reports/lab.md">thiết kế thí nghiệm ↗</a>.</p></details>
 </section>
-<noscript>Vui lòng bật JavaScript để tra cứu.</noscript>
-</main>
-<footer><a href="https://github.com/nhanlt2007">Lâm Thành Nhân ↗</a><a href="https://github.com/nhanlt2007/minh-chung-rag/blob/main/reports/evaluation.md">Phương pháp và giới hạn ↗</a></footer>
-</body>
-</html>
+<section id="probe"><small>03 &nbsp; / &nbsp; Qwen3.5 · 9B · 4-bit</small>
+<h2>Nếu gỡ nguồn đúng thì sao?</h2>
+<p>Cùng 48 câu hỏi, hai cách viết chỉ dẫn. Mỗi câu chạy hai lần với bốn đoạn văn. Lần sau, một đoạn khác thay thế nguồn chuẩn. Chọn ô để kiểm tra từng cặp.</p>
+<div id="compare"></div><div id="pairs"></div><div class="legend">● Khớp đáp án và từ chối khi gỡ nguồn　 ◐ Đạt một điều kiện　 ○ Chưa đạt cả hai</div>
+<div id="trace" aria-live="polite"></div><p id="limits"></p>
+<details><summary>Giới hạn của phép đo</summary><p>Trích dẫn khác đáp án mẫu vẫn có thể đúng về nghĩa. Khi bỏ nguồn, đoạn thay thế có thể chứa đáp án. Trạng thái “không truy vết” nghĩa là không tìm thấy nguyên văn trong đoạn được trích. Các số này không đo trực tiếp tỷ lệ bịa thông tin.</p>
+<p>Độ trễ tính cho cuộc gọi Qwen trên máy cục bộ, gồm thời gian gửi và nhận. Hai lượt chạy nối tiếp nên bộ nhớ đệm và tải máy có thể ảnh hưởng. Đây là thí nghiệm chèn nguồn, tách khỏi API hỏi đáp.</p></details>
+</section>
+<noscript>Bật JavaScript để xem bản đồ và các thí nghiệm.</noscript>
+</main><footer class="wrap"><a href="https://github.com/nhanlt2007">Lâm Thành Nhân ↗</a><a href="https://nhanlt2007.github.io/verifiable-rag/">Đối Chiếu · Tài chính ↗</a></footer>
+</body></html>

@@ -14,7 +14,8 @@ from app.core import ROOT, Index, ask
 
 SITE = ROOT/'docs'
 ORIGIN = 'http://127.0.0.1:8765'
-ASSETS = {'site.css','site.js','corpus.json','results.json'}
+ASSETS = {'site.css','site.js','corpus.json','results.json','index.html','lab.js',
+          'lab.css','lab.json','probe.json','strict.json','qa.html'}
 POLICY = ("default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
           "base-uri 'none'; form-action 'none'; connect-src 'self'")
 
@@ -99,7 +100,8 @@ def create_app(factory=Index, infer=ask, key_path=KEY):
 
     @api.get('/')
     async def home():
-        html=(SITE/'index.html').read_text(encoding='utf8')
+        html=(SITE/'qa.html').read_text(encoding='utf8')
+        html=html.replace('class="name" href="./"','class="name" href="./index.html"')
         return HTMLResponse(html.replace('data-session=""', 'data-session="local"',1))
 
     @api.get('/health')

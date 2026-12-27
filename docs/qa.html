@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi" data-session="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Minh Chứng · Hỏi đáp có nguồn</title>
+<link rel="stylesheet" href="./site.css">
+<script defer src="./site.js"></script>
+</head>
+<body>
+<header><a class="name" href="./"><i></i>← Minh Chứng Lab</a><nav><a href="#audit">Đánh giá</a><a href="https://github.com/nhanlt2007/minh-chung-rag">GitHub ↗</a></nav></header>
+<main>
+<section class="mast">
+<div><small id="mode">Bản ghi Qwen · Tra cứu tại trình duyệt</small>
+<h1>Minh Chứng<em>.</em></h1>
+<p>Hỏi về nhận dạng chữ số và tối ưu hóa. Đối chiếu từng câu trả lời với dữ liệu thí nghiệm của Nhân.</p></div>
+<figure><canvas width="960" height="420" aria-label="Minh họa đường đồng mức và các bước Gradient Descent trên hàm bậc hai"></canvas>
+<figcaption>Gradient Descent &nbsp; / &nbsp; η = 0,12</figcaption></figure>
+</section>
+<form><label for="q" class="sr">Câu hỏi tiếng Việt</label>
+<input id="q" autocomplete="off" minlength="2" maxlength="360" required placeholder="Tìm trong 43 đoạn tài liệu…" disabled>
+<button id="send" disabled>Tra cứu &nbsp; ↗</button></form>
+<div class="presets"><span>Thử hỏi</span><div id="chips"></div></div>
+<div class="paper">
+<article aria-live="polite"><small id="kind">Đang mở dữ liệu…</small><h2 id="question"></h2><p id="answer"></p><p id="verdict"></p><div id="trail"></div></article>
+<aside><small id="src">Nguồn đối chiếu</small><div id="sources"></div></aside>
+</div>
+<p class="note" id="note">64 câu mẫu dùng kết quả Qwen đã ghi. Câu mới được tìm bằng từ khóa ngay trong trình duyệt.</p>
+<section id="audit">
+<small>Kiểm định &nbsp; / &nbsp; 64 câu tiếng Việt</small>
+<h2>Xem lại từng câu trả lời<em>.</em></h2>
+<div class="columns">
+<div><h3>Truy xuất đủ nguồn trong top 5</h3><div id="bars"></div><p class="note">50 câu có đáp án. Câu so sánh cần tìm đủ cả hai nguồn.</p></div>
+<div><h3>Kết quả sau kiểm tra</h3><div id="scores"></div><p class="note">Bộ câu hỏi được dùng khi phát triển. Khớp từ khóa và mã nguồn vẫn có thể sai nghĩa.</p></div>
+</div>
+<div class="filters"><label for="filter">Chọn một câu để xem lại</label><select id="filter"><option value="all">Tất cả câu hỏi</option><option value="fail">Chưa đạt</option><option value="compare">So sánh</option><option value="negative">Thiếu dữ liệu</option><option value="plain">Không dấu</option></select></div>
+<div id="list"></div>
+</section>
+<noscript>Vui lòng bật JavaScript để tra cứu.</noscript>
+</main>
+<footer><a href="https://github.com/nhanlt2007">Lâm Thành Nhân ↗</a><a href="https://github.com/nhanlt2007/minh-chung-rag/blob/main/reports/evaluation.md">Phương pháp và giới hạn ↗</a></footer>
+</body>
+</html>

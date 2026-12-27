@@ -101,3 +101,12 @@ def test_domain_guard_and_fraction():
     assert validate('{"answer":"17","ids":["A"]}',evidence,'Cây quyết định?')['status']=='unverified'
     assert validate('{"answer":"17 lượt trên tổng số 36 lượt","ids":["A"]}',evidence)['answer']=='17/36 lượt'
     assert validate('{"answer":"17/31","ids":["A"]}',evidence)['status']=='unverified'
+
+def test_local_and_static_pages_are_separate(client):
+    assert 'data-session="local"' in client.get('/').text
+    for page in ['/index.html', '/qa.html']:
+        r=client.get(page)
+        assert r.status_code==200 and 'data-session=""' in r.text
+        assert client.headers['Authorization'].split()[-1] not in r.text
+    for path in ['/.runtime/control','/reports/preview.jpg','/lab.py','/.git/config']:
+        assert client.get(path).status_code==404
