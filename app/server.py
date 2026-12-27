@@ -1,0 +1,100 @@
+"""Single-user, same-origin UI and API. Bind only to IPv4 loopback."""
+import secrets
+import time
+import threading
+from collections import deque
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
+from fastapi.exceptions import RequestValidationError
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
+from app.core import ROOT, Index, ask
+
+SITE = ROOT/'docs'
+ORIGIN = 'http://127.0.0.1:8765'
+ASSETS = {'site.css','site.js','corpus.json','results.json'}
+POLICY = ("default-src 'self'; object-src 'none'; frame-ancestors 'none'; "
+          "base-uri 'none'; form-action 'none'; connect-src 'self'")
+
+class Query(BaseModel):
+    model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
+    question: str = Field(min_length=2, max_length=360)
+
+def error(code, message):
+    return JSONResponse({'error':message},status_code=code)
+
+def create_app(factory=Index, infer=ask):
+    @asynccontextmanager
+    async def lifespan(app):
+        app.state.index = factory()
+        yield
+        app.state.index = None
+
+    api=FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    key=secrets.token_urlsafe(32)
+    gate=threading.Lock()
+    times=deque()
+
+    @api.exception_handler(RequestValidationError)
+    async def invalid(request, exc):
+        return error(422,'Cần một câu hỏi từ 2 đến 360 ký tự.')
+
+    @api.middleware('http')
+    async def boundary(request: Request, call_next):
+        h=request.headers
+        if (h.getlist('host')!=['127.0.0.1:8765'] or
+            h.getlist('origin') not in ([],[ORIGIN]) or
+            h.get('sec-fetch-site','none') not in ('none','same-origin')):
+            return error(403,'Chỉ truy cập từ giao diện cục bộ.')
+        if request.method=='POST':
+            if not secrets.compare_digest(h.get('authorization','').encode(),b'Bearer '+key.encode()):
+                return error(401,'Cần phiên mới.')
+            if h.get('content-type','').split(';')[0].strip().lower()!='application/json':
+                return error(415,'Chỉ nhận JSON.')
+            size=h.get('content-length','')
+            if 'transfer-encoding' in h or not size.isdecimal() or len(size)>4 or int(size)>2048:
+                return error(413,'Dữ liệu quá lớn hoặc thiếu độ dài.')
+            now=time.monotonic()
+            while times and now-times[0]>=60:
+                times.popleft()
+            if len(times)>=12:
+                return error(429,'Hãy thử lại sau một phút.')
+            times.append(now)
+        response=await call_next(request)
+        response.headers.update({'Content-Security-Policy':POLICY,'X-Content-Type-Options':'nosniff',
+                                 'Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
+                                 'Cache-Control':'no-store','Cross-Origin-Resource-Policy':'same-origin'})
+        return response
+
+    @api.get('/')
+    async def home():
+        html=(SITE/'index.html').read_text(encoding='utf8')
+        return HTMLResponse(html.replace('data-session=""', f'data-session="{key}"',1))
+
+    @api.get('/health')
+    async def health():
+        return {'index':'ready'}
+
+    @api.post('/v1/ask')
+    async def query(body:Query):
+        def run():
+            if not gate.acquire(blocking=False):
+                return error(429,'Mô hình đang bận.')
+            try:
+                return infer(api.state.index,body.question)
+            except Exception:
+                return error(503,'Kiểm tra mô hình và máy chủ LM Studio.')
+            finally:
+                gate.release()
+        return await run_in_threadpool(run)
+
+    @api.get('/{name}')
+    async def asset(name:str):
+        if name not in ASSETS:
+            return error(404,'Không tìm thấy.')
+        return FileResponse(SITE/name)
+
+    return api
+
+app=create_app()

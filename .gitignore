@@ -1,0 +1,9 @@
+.venv/
+.env*
+*.key
+*.log
+*.pem
+.DS_Store
+__pycache__/
+.pytest_cache/
+*.pyc

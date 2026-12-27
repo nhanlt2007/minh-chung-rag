@@ -1,2 +1,74 @@
-# minh-chung-rag
-Vietnamese evidence-backed QA · BM25 + multilingual E5, local Qwen, 64 evaluation cases and a browser demo
+# Minh Chứng
+
+**Vietnamese question answering with traceable evidence and a local LLM.**
+
+[Try the demo](https://nhanlt2007.github.io/minh-chung-rag/) · [Evaluation](reports/evaluation.md) · [Challenge traces](reports/challenge.json) · [Local security model](SECURITY.md)
+
+> So sánh độ chính xác của 5-NN gốc và tăng cường khi dịch chéo.
+
+The baseline got **39.43%** and the augmented classifier got **76.29%**. Open the demo, choose **Dịch chéo**, then follow K03 and A03 to the [original measurements](https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json). Filter the evaluation by **Chưa đạt** to audit the mistakes.
+
+## What runs where
+
+| GitHub Pages | Local API |
+|---|---|
+| Search 43 Vietnamese evidence cards with BM25 in the browser. Replay 64 recorded examples with their sources and reference labels. | Ask new questions using multilingual E5, BM25 and Qwen3.5 9B in LM Studio. |
+| No inference server or access to the author's computer. | Loopback only. No paid API key. Requires model files, memory and local compute. |
+
+## Can the answer still be wrong when retrieval succeeds?
+
+Yes. On 16 answerable challenge questions, the combined retriever brought back **all required passages in the first five for 16/16**. Only **14/16** passed the joint text and citation check. On eight unsupported questions, the model declined six, validation blocked one, and one unsupported answer reached the user. [Read the error analysis](reports/evaluation.md#challenge-errors).
+
+## Pipeline
+
+1. Read Vietnamese evidence cards linked to a fixed revision of [Digit Atlas and Gradient Lab](https://github.com/nhanlt2007/nhanlt2007/tree/264960407a6d45981d532af213f4d73a8b04108f/study). Numerical results are derived from the experiment JSON and explanatory cards are curated by hand.
+2. Retrieve with accent-folded BM25 and [multilingual E5 base](https://huggingface.co/intfloat/multilingual-e5-base). The neural path uses the original Vietnamese text, query/passage prefixes, masked mean pooling and L2 normalization.
+3. Add reciprocal ranks with constant 10. Send the top five texts to local Qwen at temperature zero. No tools or retrieval from arbitrary URLs.
+4. Parse JSON, restrict citation IDs to retrieved evidence and check numeric strings and selected terms. Return the cited passages alongside the answer. These checks cannot establish semantic correctness.
+
+## Run locally
+
+Tested on Apple silicon with Python 3.12, a local E5 cache and the 4-bit MLX Qwen3.5 9B model in LM Studio. The environment snapshot is platform-specific. Model downloads need a network connection once. Use a private computer and check [security notes](SECURITY.md) first.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.lock
+python -m tools.prefetch
+lms get qwen/qwen3.5-9b@4bit
+lms server start --bind 127.0.0.1 --port 1234
+lms load qwen/qwen3.5-9b --identifier minh-chung-qwen -c 4096 --parallel 1 --ttl 3600 -y
+HF_HUB_OFFLINE=1 python -m uvicorn app.server:app --host 127.0.0.1 --port 8765 --no-proxy-headers --no-access-log --limit-concurrency 12 --ws none
+```
+
+Skip download or startup steps for resources already present. Open [the local interface](http://127.0.0.1:8765/). Reload the model with the same alias after an hour of inactivity if needed. Stop Uvicorn with Ctrl+C. To release the model run `lms unload minh-chung-qwen`. Stop a dedicated LM Studio server with `lms server stop` only when other projects are not using it.
+
+From another terminal in the same environment, run the [example client](tools/ask.py).
+
+```bash
+python -m tools.ask "Gradient Descent hội tụ với tốc độ học nào trong Gradient Lab?"
+```
+
+`GET /health` reports index readiness only. `POST /v1/ask` accepts JSON with a single string field `question` and the current session bearer from the local page. Output includes `answer`, `status`, `sources` and `retrieved`. An empty citation list yields `insufficient`. Rejected model output yields `unverified`. Invalid bodies, excess traffic and unavailable inference produce HTTP errors. A session key is a browser boundary, not a user login.
+
+## Reproduce
+
+```bash
+python -m tools.check
+python -m pytest -q
+# The next two commands require local models and replace the tracked result files.
+python -m tools.evaluate
+python -m tools.evaluate --challenge
+```
+
+The first command uses only Python's standard library. It checks the two recorded runs, input digests, BM25 rankings, labels, citations and aggregate metrics. CI runs this audit and JavaScript syntax checks. The test suite additionally exercises API boundaries without loading a model. Model output and latency can vary across runs.
+
+To rebuild the cards, download the [pinned metrics file](https://raw.githubusercontent.com/nhanlt2007/nhanlt2007/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json) and run `python -m tools.build_corpus metrics.json`. Its digest is checked before use.
+
+### Tiếng Việt
+
+Minh Chứng là công cụ hỏi đáp về hai thí nghiệm học máy của Nhân. Trên web, chọn câu mẫu để xem bản ghi của Qwen hoặc gõ từ khóa để tìm đoạn liên quan. Khi chạy trên Mac, bấm **Hỏi Qwen** để tạo câu trả lời mới. Luôn đối chiếu tên mô hình, điều kiện và số liệu với nguồn.
+
+### Data credit
+
+The original digit study uses E. Alpaydin and C. Kaynak (1998), [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The cards summarize classification scores on original and translated images. Model weights are distributed separately by their publishers.

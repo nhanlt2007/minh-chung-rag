@@ -1,0 +1,303 @@
+[
+  {
+    "id": "D01",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Tách tập theo người viết",
+    "text": "Dữ liệu UCI gồm 3.823 ảnh huấn luyện của 30 người và 1.797 ảnh kiểm tra của 13 người khác. Hai tập không trùng người viết."
+  },
+  {
+    "id": "D02",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Giới hạn của phép chia cũ",
+    "text": "Điểm 354/360 của bản cũ đến từ chia ngẫu nhiên 1.797 ảnh trong scikit-learn. Khi đổi sang cách tách người viết, cả kích thước và thành phần tập huấn luyện đều thay đổi. Không thể quy toàn bộ chênh lệch cho người viết."
+  },
+  {
+    "id": "D03",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/benchmark.py",
+    "file": "study/benchmark.py",
+    "title": "Đầu vào và chuẩn hóa pixel",
+    "text": "Ảnh 8 × 8 có 64 giá trị trong khoảng 0–16. Chia từng giá trị cho 16 để đưa về khoảng 0–1. Mô hình giữ cả 64 đặc trưng."
+  },
+  {
+    "id": "D04",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Kiểm tra trùng lặp dữ liệu",
+    "text": "Kiểm tra các vector pixel cho thấy không có ảnh giống hệt giữa tập huấn luyện và tập kiểm tra. Danh tính người viết được tách theo tài liệu UCI."
+  },
+  {
+    "id": "D05",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/digits.py",
+    "file": "digits.py",
+    "title": "Bản đồ 3D và rò rỉ dữ liệu",
+    "text": "t-SNE chiếu 64 đặc trưng của 1.797 ảnh kiểm tra xuống 3 chiều để minh họa. Mô hình phân loại không dùng tọa độ 3D. Vị trí điểm cố định theo ảnh gốc."
+  },
+  {
+    "id": "D06",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/digits.py",
+    "file": "digits.py",
+    "title": "Thông số t-SNE",
+    "text": "Bản đồ 3D dùng t-SNE với perplexity 35, khởi tạo PCA, tốc độ học tự động, tối đa 1.000 vòng lặp và seed 42. Khoảng cách giữa các cụm xa nhau không có đơn vị vật lý."
+  },
+  {
+    "id": "D07",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Tăng cường dữ liệu huấn luyện",
+    "text": "Mỗi ảnh huấn luyện được giữ nguyên và bổ sung bốn bản dịch một pixel trái, phải, lên, xuống. Số vector lưu tăng từ 3.823 lên 19.115, gấp 5 lần. Không thêm ảnh kiểm tra vào tập học."
+  },
+  {
+    "id": "D08",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Dịch chéo và mất nét",
+    "text": "Khi dịch ảnh, phần tràn bị cắt và ô trống được điền 0. Dịch chéo một pixel trên cả hai trục đi xa √2 pixel, nên tác động của hướng, độ dịch và mất nét bị trộn lẫn."
+  },
+  {
+    "id": "D09",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Giới hạn thống kê",
+    "text": "Mỗi nhóm bốn hướng tạo 7.188 lượt thử từ cùng 1.797 ảnh. Các biến thể và ảnh của cùng người viết có tương quan. Kết quả chỉ mô tả bộ dữ liệu này, không có khoảng tin cậy theo người viết."
+  },
+  {
+    "id": "D10",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Macro-F1 và trung bình theo lớp",
+    "text": "Macro-F1 lấy trung bình F1 của 10 lớp với trọng số bằng nhau. Với phép dịch, điểm được tính gộp trên bốn hướng trong từng nhóm."
+  },
+  {
+    "id": "D11",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/benchmark.py",
+    "file": "study/benchmark.py",
+    "title": "Thiết lập mô hình đối chứng",
+    "text": "Hồi quy logistic dùng L2 với alpha 1. SVM dùng kernel RBF với C = 1 và gamma = scale. Hai mô hình 5-NN dùng khoảng cách Euclid, bỏ phiếu đồng đều với k = 5."
+  },
+  {
+    "id": "K01",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "5-NN gốc · ảnh gốc",
+    "text": "5-NN gốc trên ảnh gốc đạt độ chính xác 97,89%, đúng 1.759/1.797 lượt. Macro-F1 là 0,9788."
+  },
+  {
+    "id": "K02",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "5-NN gốc · dịch ngang hoặc dọc",
+    "text": "5-NN gốc trên dịch ngang hoặc dọc đạt độ chính xác 67,22%, đúng 4.832/7.188 lượt. Macro-F1 là 0,6675."
+  },
+  {
+    "id": "K03",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "5-NN gốc · dịch chéo",
+    "text": "5-NN gốc trên dịch chéo đạt độ chính xác 39,43%, đúng 2.834/7.188 lượt. Macro-F1 là 0,3711."
+  },
+  {
+    "id": "A01",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "5-NN tăng cường · ảnh gốc",
+    "text": "5-NN tăng cường trên ảnh gốc đạt độ chính xác 98,27%, đúng 1.766/1.797 lượt. Macro-F1 là 0,9828."
+  },
+  {
+    "id": "A02",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "5-NN tăng cường · dịch ngang hoặc dọc",
+    "text": "5-NN tăng cường trên dịch ngang hoặc dọc đạt độ chính xác 97,73%, đúng 7.025/7.188 lượt. Macro-F1 là 0,9773."
+  },
+  {
+    "id": "A03",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "5-NN tăng cường · dịch chéo",
+    "text": "5-NN tăng cường trên dịch chéo đạt độ chính xác 76,29%, đúng 5.484/7.188 lượt. Macro-F1 là 0,7563."
+  },
+  {
+    "id": "S01",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "SVM RBF · ảnh gốc",
+    "text": "SVM RBF trên ảnh gốc đạt độ chính xác 97,61%, đúng 1.754/1.797 lượt. Macro-F1 là 0,9760."
+  },
+  {
+    "id": "S02",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "SVM RBF · dịch ngang hoặc dọc",
+    "text": "SVM RBF trên dịch ngang hoặc dọc đạt độ chính xác 55,68%, đúng 4.002/7.188 lượt. Macro-F1 là 0,5490."
+  },
+  {
+    "id": "S03",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "SVM RBF · dịch chéo",
+    "text": "SVM RBF trên dịch chéo đạt độ chính xác 25,17%, đúng 1.809/7.188 lượt. Macro-F1 là 0,2018."
+  },
+  {
+    "id": "R01",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "Hồi quy logistic · ảnh gốc",
+    "text": "Hồi quy logistic trên ảnh gốc đạt độ chính xác 94,82%, đúng 1.704/1.797 lượt. Macro-F1 là 0,9484."
+  },
+  {
+    "id": "R02",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "Hồi quy logistic · dịch ngang hoặc dọc",
+    "text": "Hồi quy logistic trên dịch ngang hoặc dọc đạt độ chính xác 42,07%, đúng 3.024/7.188 lượt. Macro-F1 là 0,4100."
+  },
+  {
+    "id": "R03",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "Hồi quy logistic · dịch chéo",
+    "text": "Hồi quy logistic trên dịch chéo đạt độ chính xác 15,53%, đúng 1.116/7.188 lượt. Macro-F1 là 0,1046."
+  },
+  {
+    "id": "C01",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "Lớp phổ biến nhất (majority) · ảnh gốc",
+    "text": "Lớp phổ biến nhất (majority) trên ảnh gốc đạt độ chính xác 10,13%, đúng 182/1.797 lượt. Macro-F1 là 0,0184."
+  },
+  {
+    "id": "C02",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "Lớp phổ biến nhất (majority) · dịch ngang hoặc dọc",
+    "text": "Lớp phổ biến nhất (majority) trên dịch ngang hoặc dọc đạt độ chính xác 10,13%, đúng 728/7.188 lượt. Macro-F1 là 0,0184."
+  },
+  {
+    "id": "C03",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json",
+    "file": "study/results/metrics.json",
+    "title": "Lớp phổ biến nhất (majority) · dịch chéo",
+    "text": "Lớp phổ biến nhất (majority) trên dịch chéo đạt độ chính xác 10,13%, đúng 728/7.188 lượt. Macro-F1 là 0,0184."
+  },
+  {
+    "id": "P01",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Đánh đổi trên ảnh gốc",
+    "text": "So với 5-NN gốc trên ảnh gốc, tăng cường sửa 10 lỗi nhưng tạo 3 lỗi mới. Độ chính xác tăng 0,39 điểm phần trăm."
+  },
+  {
+    "id": "P02",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Đánh đổi trên dịch ngang hoặc dọc",
+    "text": "So với 5-NN gốc trên dịch ngang hoặc dọc, tăng cường sửa 2.234 lỗi nhưng tạo 41 lỗi mới. Độ chính xác tăng 30,51 điểm phần trăm."
+  },
+  {
+    "id": "P03",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Đánh đổi trên dịch chéo",
+    "text": "So với 5-NN gốc trên dịch chéo, tăng cường sửa 2.843 lỗi nhưng tạo 193 lỗi mới. Độ chính xác tăng 36,87 điểm phần trăm."
+  },
+  {
+    "id": "P04",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Mẫu 18 · lỗi được sửa",
+    "text": "Mẫu 18 có nhãn 8. Dịch trái khiến 5-NN gốc đoán 5, bản tăng cường đoán đúng 8. Dịch chéo lên trái khiến cả hai cùng đoán 5."
+  },
+  {
+    "id": "P05",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Mẫu 134 · lỗi mới",
+    "text": "Mẫu 134 là chữ số 4. Trên ảnh gốc, 5-NN cơ sở đọc đúng 4 nhưng phiên bản tăng cường đoán nhầm thành 1."
+  },
+  {
+    "id": "P06",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Độ bao phủ lớp 8 khi dịch chéo",
+    "text": "Trên ảnh dịch chéo, 5-NN tăng cường nhận ra 286/696 lượt của chữ số 8. Recall lớp 8 chỉ đạt 41,09%, dù độ chính xác chung đạt 76,29%."
+  },
+  {
+    "id": "P07",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Giới hạn so sánh thuật toán",
+    "text": "Chỉ 5-NN được thử với dữ liệu tăng cường. Kết quả chưa chứng minh họ mô hình nào tốt nhất nếu mọi mô hình đều được tăng cường hay tinh chỉnh siêu tham số."
+  },
+  {
+    "id": "P08",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/README.md",
+    "file": "study/README.md",
+    "title": "Ma trận nhầm lẫn và chỉ số hàng",
+    "text": "Ma trận nhầm lẫn có hàng là nhãn thật, cột là dự đoán, theo thứ tự 0–9. Dòng test_id trong CSV đánh số từ 0 theo tập kiểm tra UCI."
+  },
+  {
+    "id": "G01",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/gradient.md",
+    "file": "study/gradient.md",
+    "title": "Hàm mất mát và điểm khởi đầu",
+    "text": "Gradient Lab dùng L(x,y) = (x² + 9y²)/2, gradient (x, 9y). Điểm khởi đầu là (−3,7; 1,25), vận tốc ban đầu bằng 0, mất mát ban đầu là 13,87625."
+  },
+  {
+    "id": "G02",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/gradient.md",
+    "file": "study/gradient.md",
+    "title": "Điều kiện hội tụ của Gradient Descent",
+    "text": "Với hàm bậc hai của Gradient Lab, Gradient Descent hội tụ khi 0 < η < 2/9. Mỗi bước nhân x với 1−η và y với 1−9η. Ở biên 2/9, y đổi dấu nhưng không nhỏ đi."
+  },
+  {
+    "id": "G03",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/gradient.md",
+    "file": "study/gradient.md",
+    "title": "Tốc độ học quá lớn",
+    "text": "Khi η = 0,25, hệ số của y là −1,25. Trị tuyệt đối tăng 1,25 lần mỗi bước, khiến Gradient Descent phân kỳ trên hàm này."
+  },
+  {
+    "id": "G04",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/gradient.md",
+    "file": "study/gradient.md",
+    "title": "Vì sao Momentum ổn định",
+    "text": "Tại η = 0,25 và β = 0,63, hai nghiệm đặc trưng trên mỗi trục là một cặp phức liên hợp có độ lớn √0,63 xấp xỉ 0,794. Độ lớn dưới 1 nên dao động tắt dần."
+  },
+  {
+    "id": "G05",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/docs/loss.js",
+    "file": "docs/loss.js",
+    "title": "Cập nhật trọng số và động lượng",
+    "text": "Momentum tính v mới bằng β nhân v cũ cộng gradient, sau đó trừ η nhân v mới khỏi trọng số. Khi β = 0, quy tắc trở thành Gradient Descent."
+  },
+  {
+    "id": "G06",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/gradient.md",
+    "file": "study/gradient.md",
+    "title": "Giới hạn đồ thị tối ưu",
+    "text": "Đồ thị hiển thị mất mát theo thang logarit với sàn 10⁻⁶ và tự điều chỉnh tỷ lệ bề mặt. Ngưỡng hội tụ chỉ áp dụng cho hàm và quy tắc cập nhật đang xét, không dùng chung cho mọi mạng nơ-ron."
+  },
+  {
+    "id": "G07",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/gradient.md",
+    "file": "study/gradient.md",
+    "title": "Mất mát sau 36 bước · η = 0,12",
+    "text": "Sau 36 bước với tốc độ học η = 0,12, Gradient Descent có mất mát 6,889 × 10⁻⁴, còn Momentum với β = 0,63 đạt 4,934 × 10⁻⁷."
+  },
+  {
+    "id": "G08",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/gradient.md",
+    "file": "study/gradient.md",
+    "title": "Mất mát sau 36 bước · η = 0,21",
+    "text": "Sau 36 bước với tốc độ học η = 0,21, Gradient Descent có mất mát 1,597 × 10⁻³, còn Momentum với β = 0,63 đạt 9,141 × 10⁻⁷."
+  },
+  {
+    "id": "G09",
+    "source": "https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/gradient.md",
+    "file": "study/gradient.md",
+    "title": "Mất mát sau 36 bước · η = 0,25",
+    "text": "Sau 36 bước với tốc độ học η = 0,25, Gradient Descent có mất mát 6,677 × 10⁷, còn Momentum với β = 0,63 đạt 1,340 × 10⁻⁶."
+  }
+]
