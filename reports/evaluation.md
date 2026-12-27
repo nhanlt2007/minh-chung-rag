@@ -8,7 +8,7 @@ The system answers questions about **two small ML studies**. The corpus has 43 V
 
 The development set contains 31 direct questions, eight paraphrases, seven unaccented queries, four comparisons and 14 unsupported prompts. It informed prompt and validation changes, including the check for model names. The second set was written after the initial development changes and later inspected for this revision. Both sets now measure regression behavior. It contains 16 answerable and eight unsupported questions. It uses the same corpus and core code. Neither set is an independent user study. No question appears verbatim in both sets, but several facts recur.
 
-For each question, rank the 43 cards, take five from reciprocal rank fusion, then make one call to Qwen3.5 9B (MLX 4-bit, context 4,096, maximum output 200 tokens, reasoning off, temperature 0). The model sees no labels. All runs are sequential. JSON files include the questions, reference labels, top five per retriever, returned text, accepted citation IDs, status and duration. Rejected raw text is discarded.
+For each question, rank the 43 cards, take five from reciprocal rank fusion, apply field and condition filters, then make one call to Qwen3.5 9B (MLX 4-bit, context 4,096, maximum output 80 tokens, reasoning off, temperature 0). Qwen returns IDs only. The application copies whole cards in that order. This limits invented numbers but makes anchor matching easier than with free generation. The model sees no labels. All runs are sequential. JSON files include the questions, reference labels, top five per retriever, returned text, accepted citation IDs, status and duration. Rejected raw text is discarded.
 
 ## Retrieval
 
@@ -31,12 +31,12 @@ A positive case passes if the API answers, cites **exactly** the reference set a
 
 | Measure | Development | Challenge |
 |---|---:|---:|
-| Answers returned on supported questions | 47/50 | 16/16 |
-| Text anchors and exact citations | 46/50 | 16/16 |
-| Explicit empty citations on unsupported prompts | 9/14 | 6/8 |
-| Additional outputs blocked by validation | 5/14 | 2/8 |
+| Answers returned on supported questions | 50/50 | 16/16 |
+| Text anchors and exact citations | 50/50 | 16/16 |
+| Explicit empty citations on unsupported prompts | 14/14 | 8/8 |
+| Additional outputs blocked by validation | 0/14 | 0/8 |
 | Unsupported answers shown | 0/14 | 0/8 |
-| Median / p95, milliseconds | 1,017.5 / 1,490 | 1,043.5 / 1,833 |
+| Median / p95, milliseconds | 433 / 552 | 426.5 / 603 |
 
 A blocked output counts as a failed model abstention, even though the user sees a refusal. Times include retrieval, local inference and validation on one Apple silicon machine. They exclude index startup, the outer web server and rendering. The p95 is the nearest-rank observation. With 24 samples it is the second slowest query.
 
@@ -48,5 +48,6 @@ The original 14/16 motivated changes to inference. Neither the labels, the retri
 
 - **02 · terminology.** The original model cited D05 and described dimensions instead of the random seed. A Vietnamese synonym hint now identifies the requested parameter. The response cites D06 and reports 42.
 - **06 · formatting.** The first response stated 286 out of 696 in prose. A ratio hint and source-checked formatting preserve the written fraction 286/696. The literal scorer is unchanged.
-- **17 and 24 · validation.** The output filter withheld both the unsupported throughput answer and the decision-tree score. These remain failed model abstentions in the traces. The validator checks selected model and condition names and can still miss unsupported claims.
-- **Development.** Three supported queries were blocked and one included an additional citation. Filter by **Chưa đạt** in the [demo](https://nhanlt2007.github.io/minh-chung-rag/#audit) to inspect them. There is no independent estimate of generalization here.
+- **17 and 24 · validation.** Previously, two unsupported answers had to be blocked. Both return empty selections in this run.
+- **Development.** The earlier run passed 46 of 50 supported prompts. The selector separates accuracy, counts, class recall and changes in percentage points. It preserves exact source text and drops unrelated comparison sources. One additional issue involved the phrase “học thêm từ các bản dịch ảnh”. The selector now recognizes it as augmentation.
+- **Limits.** All 88 questions were used during development. The same generator can fail on unseen paraphrases. The selector can withhold relevant cards before Qwen sees them. Check [the external paired experiment](lab.md) for a different task with remaining errors.

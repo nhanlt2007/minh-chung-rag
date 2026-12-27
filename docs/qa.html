@@ -6,16 +6,16 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Minh Chứng · Hỏi đáp có nguồn</title>
-<link rel="stylesheet" href="./site.css">
-<script defer src="./site.js"></script>
+<link rel="stylesheet" href="./site.css?v=4">
+<script defer src="./site.js?v=4"></script>
 </head>
 <body>
 <header><a class="name" href="./"><i></i>← Minh Chứng Lab</a><nav><a href="#audit">Đánh giá</a><a href="https://github.com/nhanlt2007/minh-chung-rag">GitHub ↗</a></nav></header>
 <main>
 <section class="mast">
-<div><small id="mode">Bản ghi Qwen · Tra cứu tại trình duyệt</small>
+<div><small id="mode">Qwen3.5 · Bản ghi và tìm kiếm từ khóa</small>
 <h1>Minh Chứng<em>.</em></h1>
-<p>Hỏi về nhận dạng chữ số và tối ưu hóa. Đối chiếu từng câu trả lời với dữ liệu thí nghiệm của Nhân.</p></div>
+<p>Qwen chọn các đoạn có thể trả lời câu hỏi. Bạn có thể đối chiếu từng trích đoạn với số liệu gốc.</p></div>
 <figure><canvas width="960" height="420" aria-label="Minh họa đường đồng mức và các bước Gradient Descent trên hàm bậc hai"></canvas>
 <figcaption>Gradient Descent &nbsp; / &nbsp; η = 0,12</figcaption></figure>
 </section>
@@ -24,7 +24,7 @@
 <button id="send" disabled>Tra cứu &nbsp; ↗</button></form>
 <div class="presets"><span>Thử hỏi</span><div id="chips"></div></div>
 <div class="paper">
-<article aria-live="polite"><small id="kind">Đang mở dữ liệu…</small><h2 id="question"></h2><p id="answer"></p><p id="verdict"></p><div id="trail"></div></article>
+<article aria-live="polite"><small id="kind">Đang mở dữ liệu…</small><h2 id="question"></h2><p id="answer" dir="auto"></p><p id="verdict"></p><div id="trail"></div></article>
 <aside><small id="src">Nguồn đối chiếu</small><div id="sources"></div></aside>
 </div>
 <p class="note" id="note">64 câu mẫu dùng kết quả Qwen đã ghi. Câu mới được tìm bằng từ khóa ngay trong trình duyệt.</p>
@@ -36,7 +36,7 @@
 <div><h3>Kết quả sau kiểm tra</h3><div id="scores"></div><p class="note">Bộ câu hỏi được dùng khi phát triển. Khớp từ khóa và mã nguồn vẫn có thể sai nghĩa.</p></div>
 </div>
 <div class="filters"><label for="filter">Chọn một câu để xem lại</label><select id="filter"><option value="all">Tất cả câu hỏi</option><option value="fail">Chưa đạt</option><option value="compare">So sánh</option><option value="negative">Thiếu dữ liệu</option><option value="plain">Không dấu</option></select></div>
-<div id="list"></div>
+<div id="list" aria-live="polite"></div>
 </section>
 <noscript>Vui lòng bật JavaScript để tra cứu.</noscript>
 </main>

@@ -34,9 +34,21 @@ An exact answer must be a literal substring of the identified gold passage and e
 
 The stricter prompt adds seven exact matches and loses none on this sample. On the 40 filtered removals it adds seven refusals and loses one. **21 of those 40 cases still lack an explicit refusal.** Inspect an individual pair in the interactive grid. The same questions informed this exploratory comparison, so a new held-out set would be needed to validate prompt improvements. Each latency summary uses 96 sequential loopback requests per condition, median and nearest-rank p95, including client overhead. Caching and run order may affect timings.
 
+## Follow-up on the same 48 questions
+
+| Reader | Exact / 48 | F1 | Declined / 40 filtered removals | Declined / 48 with evidence |
+|---|---:|---:|---:|---:|
+| Short extraction before verification | 21 | .6241 | 34 | 1 |
+| [Second pass](../docs/verified.json) | 18 | .5351 | 39 | 10 |
+| [BGE gate](../docs/gated.json) | 18 | .5448 | 39 | 13 |
+
+The short prompt uses a separate fictional example. The second call checks the candidate against the selected passage in isolation. It can narrow or expand a contiguous quote. A failed check, unsupported answer or invalid output counts as a system refusal. Only 34 of 40 filtered removals produced a first-pass model refusal. One unsupported candidate survived both controls, and verification lost three exact matches overall. Other quoted spans may be valid paraphrases or may be wrong.
+
+The BGE experiment fits a threshold on the 192 remaining question IDs from the same articles, maximizing balanced accuracy between the labeled passage and the strongest of four distractors. Ties prefer stricter cutoffs. For each test request the reader sees only the top passage if its logit meets the cutoff. A low score triggers a refusal before Qwen runs. This separate method trades coverage for fewer exposed answers. Neither experiment estimates performance on a new domain. Follow-up timings are descriptive because other work could run on the machine.
+
 ## Local cards and replay
 
-The 3D projection fits PCA on the 43 evidence vectors and projects 64 development queries using the same mean and axes. Three components explain 35.22% of evidence variance. Interpret apparent distances cautiously. Fourteen questions without gold sources are available for inspection and excluded from ranking metrics. The browser replays the original hybrid answers independently of experimental reranking. [Separate development and regression checks](evaluation.md) use application-specific grading.
+The 3D projection fits PCA on the 43 evidence vectors and projects 64 development queries using the same mean and axes. Three components explain 35.22% of evidence variance. Interpret apparent distances cautiously. Fourteen questions without gold sources are available for inspection and excluded from ranking metrics. The browser replays quotations selected from filtered hybrid candidates independently of experimental reranking. [Separate development and regression checks](evaluation.md) use application-specific grading.
 
 ## Reproduce
 
@@ -51,6 +63,8 @@ HF_HUB_OFFLINE=1 python -m tools.lab xquad.vi.json
 # Start the loopback LM Studio server with alias minh-chung-qwen first.
 python -m tools.probe xquad.vi.json
 python -m tools.probe xquad.vi.json --strict
+python -m tools.verify_probe xquad.vi.json
+HF_HUB_OFFLINE=1 python -m tools.gate xquad.vi.json
 python -m tools.audit_lab
 ```
 

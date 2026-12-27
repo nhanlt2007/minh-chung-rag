@@ -6,13 +6,13 @@
 
 [**Explore the 3D lab**](https://nhanlt2007.github.io/minh-chung-rag/) · [Compare four rankers](https://nhanlt2007.github.io/minh-chung-rag/#bench) · [Remove evidence](https://nhanlt2007.github.io/minh-chung-rag/#probe) · [Methods and reproduction](reports/lab.md)
 
-### Two tests that measure different failures
+### What happens when evidence disappears?
 
 | Question | Result |
 |---|---|
 | Can BGE find the annotated passage in the first five results? | **239/240** on a deterministic sample of Vietnamese XQuAD. MRR@5 rose from .9465 to .9835 after reranking. |
-| Does Qwen quote the exact answer from the correct source? | **18/48** with stricter instructions, up from 11/48. Source-grounded token F1 rose from .4734 to .6275. |
-| When the reference string is absent, will it decline? | **19/40** with the stricter prompt. The remaining 21 cases need review. |
+| Does Qwen quote the exact answer from the correct source? | **21/48** with the shorter extraction prompt. The second check retained 18/48. |
+| When the reference string is absent, will it decline? | **39/40** after verification, up from 19/40. Verification also withheld 10 of 48 answers with the source present. |
 
 These are separate retrieval and controlled generation experiments. The 3D explorer follows 43 local cards. The public app works in your browser. For an offline preview, run `docker build -t minh-lab .` and `docker run --rm --read-only -p 127.0.0.1:8080:8080 minh-lab` from this directory.
 
@@ -22,7 +22,7 @@ These are separate retrieval and controlled generation experiments. The 3D explo
 
 > So sánh độ chính xác của 5-NN gốc và tăng cường khi dịch chéo.
 
-The baseline got **39.43%** and the augmented classifier got **76.29%**. Open the Qwen replay, choose **Dịch chéo**, then follow K03 and A03 to the [original measurements](https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json). Filter the evaluation by **Chưa đạt** to audit the mistakes.
+The baseline got **39.43%** and the augmented classifier got **76.29%**. Open the Qwen replay, choose **Dịch chéo**, then follow K03 and A03 to the [original measurements](https://github.com/nhanlt2007/nhanlt2007/blob/264960407a6d45981d532af213f4d73a8b04108f/study/results/metrics.json). Select **Thiếu dữ liệu** to review the refusal cases.
 
 ## What runs where
 
@@ -33,14 +33,14 @@ The baseline got **39.43%** and the augmented classifier got **76.29%**. Open th
 
 ## Can the answer still be wrong when retrieval succeeds?
 
-Yes. On 16 answerable challenge questions, the combined retriever brought back **all required passages in the first five for 16/16**. After inspecting the first run, I added terminology hints, fraction formatting and checks for unsupported conditions. **16/16** now pass the same joint text and citation check (previously [14/16](https://github.com/nhanlt2007/minh-chung-rag/blob/7d852021d2793b1695ef154b6b1870c556fa7db0/reports/challenge.json)). This is a regression result on known questions. Of eight unsupported prompts, Qwen declined six and the validator blocked two. [Read the error analysis](reports/evaluation.md#challenge-errors).
+Yes. On 16 answerable challenge questions, the combined retriever brought back **all required passages in the first five for 16/16**. After inspecting the first run, I added terminology hints, fraction formatting and checks for unsupported conditions. **16/16** now pass the same joint text and citation check (previously [14/16](https://github.com/nhanlt2007/minh-chung-rag/blob/7d852021d2793b1695ef154b6b1870c556fa7db0/reports/challenge.json)). This is a regression result on known questions. The new selector returned empty IDs on 22/22 unsupported prompts and the exact required sources on 66/66 supported prompts across both internal sets. These numbers include application-side filtering. [Read the error analysis](reports/evaluation.md#challenge-errors).
 
 ## Pipeline
 
 1. Read Vietnamese evidence cards linked to a fixed revision of [Digit Atlas and Gradient Lab](https://github.com/nhanlt2007/nhanlt2007/tree/264960407a6d45981d532af213f4d73a8b04108f/study). Numerical results are derived from the experiment JSON and explanatory cards are curated by hand.
 2. Retrieve with accent-folded BM25 and [multilingual E5 base](https://huggingface.co/intfloat/multilingual-e5-base). The neural path uses the original Vietnamese text, query/passage prefixes, masked mean pooling and L2 normalization.
-3. Add reciprocal ranks with constant 10. Send the top five texts to local Qwen at temperature zero. No tools or retrieval from arbitrary URLs.
-4. Parse JSON, restrict citation IDs to retrieved evidence and check numeric strings and selected terms. Return the cited passages alongside the answer. These checks cannot establish semantic correctness.
+3. Add reciprocal ranks with constant 10. Filter the top five cards by requested metric, model, class and conditions. Ask local Qwen for source IDs at temperature zero. No tools or retrieval from arbitrary URLs.
+4. Parse JSON, restrict citation IDs to retrieved evidence and check numeric strings and selected terms. Return the matched cards verbatim. These checks cannot establish semantic correctness.
 
 ## Run locally
 

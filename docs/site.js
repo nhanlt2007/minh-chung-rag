@@ -98,6 +98,7 @@ async function main(){
     $('kind').textContent=kind;
     $('question').textContent=q;
     $('answer').textContent=answer;
+    $('answer').classList.toggle('refusal',rank.length>0&&!ids.length);
     $('verdict').className=warn?'warn':'';
     $('verdict').textContent=verdict;
     $('src').textContent=rank.length?'Đoạn trích và đối chiếu':'Kết quả BM25';
@@ -137,8 +138,9 @@ async function main(){
     }
     busy(true);
     try{
-      const res=await fetch('./v1/ask',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session},body:JSON.stringify({question:q})});
+      const res=await fetch('./v1/ask',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session},redirect:'error',body:JSON.stringify({question:q})});
       const data=await res.json();
+      if(res.status===401){session='';$('mode').textContent='Phiên đã hết hạn';$('note').textContent='Mở lại Minh-Chung.command để hỏi Qwen. Trang đang dùng dữ liệu đã ghi.'}
       if(!res.ok) return show(q,'Chưa thể trả lời',data.error||'Hãy thử lại.',[]);
       show(q,'Qwen · Chạy trên máy',data.answer,data.sources.map(d=>d.id),'Hãy kiểm tra lại nội dung và điều kiện trong nguồn.',false,data.retrieved);
     }catch{show(q,'Mất kết nối','Hãy kiểm tra máy chủ cục bộ.',[]);}
@@ -175,6 +177,7 @@ async function main(){
       b.onclick=()=>{replay(r);document.querySelector('form').scrollIntoView({block:'start'});};
       $('list').append(b);
     });
+    if(!$('list').childElementCount)$('list').append(el('p','Không có câu nào trong nhóm này ở lần chạy hiện tại.'));
     $('list').scrollTop=0;
   }
   $('filter').onchange=render;

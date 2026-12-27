@@ -48,7 +48,20 @@ def audit():
     for r in outer["rows"]:
         seen.setdefault(r["article"], r)
     assert len(seen) == 48
-    runs = [read("probe"), read("strict")]
+    gate=read("gated")
+    calibration=gate["calibration"]
+    assert set(calibration)=={r["qid"] for r in outer["rows"]}-{r["qid"] for r in seen.values()}
+    assert len(calibration)==192
+    pairs=list(calibration.values())
+    best=max({x for a in pairs for x in a},key=lambda t:(sum((a>=t)+(b<t) for a,b in pairs),t))
+    assert gate["threshold"]==best
+    runs = [read("probe"), read("strict"),read("verified"),gate["rows"]]
+    for v,g in zip(*runs[2:],strict=True):
+        assert (v["reason"]=="verified")==(v["status"]!="declined")
+        assert 0<=v["initial_f1"]<=1 and (v["initial"]=="exact")==(v["initial_f1"]==1)
+        assert len(g["logits"])==4 and all(map(math.isfinite,g["logits"]))
+        assert (max(g["logits"])<best)==(g["reason"]=="low_score")
+        assert (g["reason"]=="quoted")==(g["status"]!="declined")
     assert all(len(run) == 96 for run in runs)
     for i, r in enumerate(seen.values()):
         g = r["gold"][0]
@@ -90,7 +103,7 @@ def audit():
             median(t),
             t[91],
         )
-    print("304 ranking traces and 192 Qwen observations checked.")
+    print("304 ranking traces and 384 reader observations checked.")
 
 
 if __name__ == "__main__":

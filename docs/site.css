@@ -62,3 +62,17 @@ footer{border:0;border-top:1px solid var(--line)}
  canvas{animation:trace 1.15s cubic-bezier(.2,.6,.2,1)}
  @keyframes trace{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 }
+
+body{width:min(1180px,92%)}
+form,.paper{border-radius:14px}
+.paper{background:#fffdf8;align-items:stretch;border:1px solid #d6cfc0;overflow:hidden}
+article,aside{padding:25px;border:0}
+aside{background:#f0ebdf;border-left:1px solid #d6cfc0}
+#answer{white-space:pre-line;line-height:1.65;font-size:17px}
+#answer.refusal{background:#ffefd2;color:#6d3515;padding:16px;border-radius:8px}
+#verdict{font-size:14px;color:#665748}
+#send,#chips button,select{border-radius:8px;min-height:44px}
+#chips button:focus-visible,#list button:focus-visible{outline-offset:-2px}
+#list>p{padding:20px}
+#list button{min-height:50px}
+@media(max-width:760px){.mast figure{display:none}article,aside{padding:17px}aside{border-left:0}#chips{display:grid;grid-template-columns:1fr 1fr;width:100%}.name{font-size:13px}nav{font-size:12px}nav a:first-child{display:none}}

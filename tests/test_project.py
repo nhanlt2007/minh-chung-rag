@@ -81,6 +81,7 @@ def test_browser_requires_fresh_ticket(client):
     key=client.post('/v1/session',headers=header).json()['key']
     assert client.post('/v1/session',headers=header).status_code==401
     client.headers['Authorization']='Bearer '+key
+    client.headers['Origin']=ORIGIN
     assert client.post('/v1/ticket').status_code==404
     assert client.post('/v1/ask',json={'question':'abc'}).status_code==200
     assert client.get('/.runtime/control').status_code==404
@@ -110,3 +111,46 @@ def test_local_and_static_pages_are_separate(client):
         assert client.headers['Authorization'].split()[-1] not in r.text
     for path in ['/.runtime/control','/reports/preview.jpg','/lab.py','/.git/config']:
         assert client.get(path).status_code==404
+
+
+def test_session_rotation_and_expiry(client,monkeypatch):
+    import app.server
+    from types import SimpleNamespace
+    now=[100]
+    monkeypatch.setattr(app.server,'time',SimpleNamespace(monotonic=lambda:now[0]))
+    def start():
+        ticket=client.post('/v1/ticket').json()['ticket']
+        h={'Origin':ORIGIN,'Authorization':'Bearer '+ticket}
+        return client.post('/v1/session',headers=h).json()['key']
+    def ask(key, origin=True):
+        headers={'Authorization':'Bearer '+key}
+        if origin:
+            headers['Origin']=ORIGIN
+        return client.post('/v1/ask',headers=headers,json={'question':'Chào bạn'}).status_code
+    old=start()
+    assert ask(old,False)==401
+    assert ask(old)==200
+    key=start()
+    assert old!=key and ask(old)==401
+    now[0]+=900
+    assert ask(key)==401
+    key=start()
+    for _ in range(5):
+        now[0]+=700
+        assert ask(key)==200
+    now[0]+=100
+    assert ask(key)==401
+
+
+def test_reject_session_bodies_and_query(client):
+    assert client.post('/v1/ticket',json={'data':'test'}).status_code==400
+    assert client.post('/v1/ask?key=test',json={'question':'SVM?'}).status_code==400
+
+
+def test_selection_trusts_only_cards():
+    from app.core import extract
+    for raw in ('{"ids":["D01","D01"]}', '{"ids":["Z99"]}', '{"ids":[true]}',
+                '{"ids":["D01"],"answer":"free text"}','{"ids":[],"ids":["D01"]}'):
+        assert validate(extract(raw,DOCS[:1]),DOCS[:1])['status']=='unverified'
+    row=validate(extract('{"ids":["D01"]}',DOCS[:1]),DOCS[:1])
+    assert row['answer']==DOCS[0]['text']

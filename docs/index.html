@@ -5,26 +5,26 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Minh Chứng · Phòng thí nghiệm RAG tiếng Việt</title>
-<link rel="stylesheet" href="./lab.css"><script type="module" src="./lab.js"></script>
+<link rel="stylesheet" href="./lab.css?v=4"><script type="module" src="./lab.js?v=4"></script>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="./"><i></i>Nhân / Data Lab</a><nav><a href="#bench">Truy hồi</a><a href="#probe">Qwen</a><a href="https://github.com/nhanlt2007/minh-chung-rag">GitHub ↗</a></nav></div></header>
+<header><div class="wrap"><a class="brand" href="./"><i></i>Nhân <span>/</span> Data Lab</a><nav><a href="#bench">Truy hồi</a><a href="#probe">Qwen</a><a href="https://github.com/nhanlt2007/minh-chung-rag">GitHub ↗</a></nav></div></header>
 <main class="wrap">
 <div class="hero"><div><small>01 &nbsp; / &nbsp; Không gian ngữ nghĩa</small><h1>Minh Chứng<span>.</span></h1></div>
-<div><p>Một câu hỏi tiếng Việt đi qua bốn cách tìm nguồn. Thử đổi thuật toán và xem tài liệu nào lên đầu.</p><a href="./qa.html">Mở bản hỏi đáp Qwen →</a></div></div>
+<div><p>Vì sao cùng một câu hỏi lại tìm được những nguồn khác nhau? Đổi thuật toán để xem thứ hạng thay đổi.</p><a class="cta" href="./qa.html">Xem hỏi đáp →</a></div></div>
 <div class="workspace">
-<figure><div class="toolbar"><small>E5 &nbsp; / &nbsp; PCA · 3D</small><div><button id="play">Tạm dừng</button><button id="reset">Đặt lại</button></div></div>
+<figure><div class="toolbar"><small>E5 &nbsp; / &nbsp; PCA · 3D</small><div><button id="left" aria-label="Xoay trái">←</button><button id="right" aria-label="Xoay phải">→</button><button id="play">Tạm dừng</button><button id="reset">Đặt lại</button></div></div>
 <canvas tabindex="0" aria-label="Bản đồ 43 đoạn, kéo hoặc dùng phím mũi tên để xoay. Chọn một điểm để xem nguồn."></canvas>
 <figcaption><span>◆ Câu hỏi</span><span>● Nguồn chuẩn</span><span>○ Top 5</span></figcaption></figure>
 <article>
-<label for="case">Chọn câu hỏi</label><select id="case"></select><p id="full"></p>
+<div class="questionLine"><label for="case">Truy vấn tiếng Việt</label><select id="case"></select></div><p id="full"></p>
 <div id="methods"></div>
 <div class="sub"><small id="count">Đang tải dữ liệu…</small><small>Hạng / Nguồn</small></div>
-<div id="ranks"></div><div id="evidence" aria-live="polite"></div>
+<div id="ranks"></div><select id="doc" aria-label="Chọn bất kỳ tài liệu nào trong 43 nguồn"></select><div id="evidence" aria-live="polite"></div>
 </article>
 </div>
 <div class="caption"><p>Kéo để xoay, bấm điểm để xem trích đoạn. Ba trục PCA giữ <b id="variance"></b> phương sai của 43 tài liệu. Xếp hạng dùng vector gốc hoặc điểm văn bản.</p><a href="./lab.json">Dữ liệu xếp hạng ↗</a></div>
-<details><summary>Xem câu trả lời Qwen đã ghi và các trích dẫn</summary><p id="reply"></p><p>Bản ghi dùng RRF trước khi xếp hạng lại. Đổi thuật toán ở trên chỉ thay đổi danh sách nguồn.</p></details>
+<details><summary>Xem câu trả lời Qwen đã ghi và các trích dẫn</summary><p id="reply"></p><p>Qwen chọn mã nguồn sau truy hồi RRF. Ứng dụng hiển thị nguyên văn các đoạn được chọn. Đổi thuật toán ở trên chỉ thay đổi danh sách nguồn.</p></details>
 <section id="bench"><small>02 &nbsp; / &nbsp; Đo chất lượng truy hồi</small>
 <div class="line"><h2>Nguồn đúng đứng thứ mấy?</h2><div><select id="dataset" aria-label="Tập kiểm tra"><option value="external">XQuAD-vi · 240 câu</option><option value="local">Nội bộ · 50 câu</option></select> <select id="k" aria-label="Số kết quả đầu"><option value="1">Top 1</option><option value="3">Top 3</option><option value="5" selected>Top 5</option><option value="8">Top 8</option></select></div></div>
 <p id="take"></p><div id="table"></div>
@@ -36,9 +36,14 @@
 </section>
 <section id="probe"><small>03 &nbsp; / &nbsp; Qwen3.5 · 9B · 4-bit</small>
 <h2>Nếu gỡ nguồn đúng thì sao?</h2>
-<p>Cùng 48 câu hỏi, hai cách viết chỉ dẫn. Mỗi câu chạy hai lần với bốn đoạn văn. Lần sau, một đoạn khác thay thế nguồn chuẩn. Chọn ô để kiểm tra từng cặp.</p>
-<div id="compare"></div><div id="pairs"></div><div class="legend">● Khớp đáp án và từ chối khi gỡ nguồn　 ◐ Đạt một điều kiện　 ○ Chưa đạt cả hai</div>
-<div id="trace" aria-live="polite"></div><p id="limits"></p>
+<p>Với mỗi câu hỏi, thay đoạn chứa đáp án bằng một đoạn khác cùng chủ đề. Chọn cách đọc để xem khi nào hệ thống từ chối và khi nào nó bỏ sót một câu có thể trả lời.</p>
+<div class="chooser"><label for="variant">Cách đọc</label><select id="variant"></select></div>
+<div id="summary" aria-live="polite"></div>
+<div class="legend">● Khớp và từ chối sau khi gỡ nguồn　 ◐ Đạt một điều kiện　 ○ Chưa đạt cả hai</div>
+<div class="grid"><div id="pairs"></div><div id="trace" aria-live="polite"></div></div>
+<div id="compare"></div>
+<p id="limits">Khớp và F1 yêu cầu trích đúng nguồn. Trong 48 cặp, 8 cặp vẫn còn chuỗi đáp án sau khi gỡ nguồn nên chỉ 40 cặp dùng để tính tỷ lệ từ chối. Cột bỏ sót đếm số lần từ chối khi có nguồn. Thời gian đo gồm cả xử lý trên máy, có thể bị ảnh hưởng bởi tải đồng thời.</p>
+<p class="explain">“Trích ngắn” là kết quả trung gian của lần chạy hai lượt. BGE chọn đoạn có điểm cao nhất, chỉ chuyển cho Qwen nếu vượt ngưỡng xác định từ 192 câu khác. Điểm dưới ngưỡng hoặc đầu ra không hợp lệ đều khiến hệ thống từ chối.</p>
 <details><summary>Giới hạn của phép đo</summary><p>Trích dẫn khác đáp án mẫu vẫn có thể đúng về nghĩa. Khi bỏ nguồn, đoạn thay thế có thể chứa đáp án. Trạng thái “không truy vết” nghĩa là không tìm thấy nguyên văn trong đoạn được trích. Các số này không đo trực tiếp tỷ lệ bịa thông tin.</p>
 <p>Độ trễ tính cho cuộc gọi Qwen trên máy cục bộ, gồm thời gian gửi và nhận. Hai lượt chạy nối tiếp nên bộ nhớ đệm và tải máy có thể ảnh hưởng. Đây là thí nghiệm chèn nguồn, tách khỏi API hỏi đáp.</p></details>
 </section>

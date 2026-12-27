@@ -1,5 +1,6 @@
 """Check both recorded runs without downloading models or installing dependencies."""
 import hashlib
+from app.core import eligible
 import json
 from app.core import DOCS, ROOT, Lexical, validate
 from tools.evaluate import cases, passes, summary
@@ -26,11 +27,17 @@ def check(path, data, count):
             assert set(top)<=ids and len(top)==len(set(top))<=5
         if row['status']=='answered':
             evidence=[d for d in DOCS if d['id'] in row['top5']['hybrid']]
+            pool={d['id']:d['text'] for d in eligible(row['question'],evidence)}
+            assert row['answer']=='\n\n'.join(pool[k] for k in row['cited'])
             raw=json.dumps(dict(answer=row['answer'],ids=row['cited']))
             assert validate(raw,evidence,row['question'])['status']=='answered'
     return {r['question'] for r in rows}
 
 def verify():
+    for name in ['lab','site']:
+        css=(ROOT/'docs'/(name+'.css')).read_text().strip()
+        assert css.startswith(':root') and 'use strict' not in css and css.count('{')==css.count('}')
+    assert '.workspace{display:grid' in (ROOT/'docs/lab.css').read_text()
     development=check('docs/results.json','eval/cases.tsv',64)
     challenge=check('reports/challenge.json','eval/challenge.tsv',24)
     assert len(development|challenge)==88
